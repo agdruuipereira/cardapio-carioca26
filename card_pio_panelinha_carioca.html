@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panelinha Carioca — Restaurante &amp; Lounge | Cardápio</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display & Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: '#163022',
+            forestLight: '#1E3F2D',
+            forestDark: '#0F2218',
+            cream: '#FAF7F1',
+            beige: '#F2ECE0',
+            gold: '#C8A96A',
+            goldLight: '#D4B475',
+            goldDark: '#9A7B3E',
+            ink: '#262626',
+            muted: '#5C5852',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Montserrat"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Textura sutil de papel algodão nas páginas internas */
+    .paper-sheet {
+      background-color: #FAF7F1;
+      background-image: radial-gradient(rgba(200, 169, 106, 0.12) 1px, transparent 0);
+      background-size: 22px 22px;
+    }
+
+    /* Linha pontilhada clássica entre item e preço */
+    .dotted-leader {
+      flex: 1 1 auto;
+      border-bottom: 1.5px dotted rgba(200, 169, 106, 0.7);
+      margin: 0 8px 4px 8px;
+      min-width: 14px;
+    }
+
+    /* Ocultar barra de rolagem horizontal nas abas em mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Transição suave ao alternar abas */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-page {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-forestDark text-ink font-sans antialiased min-h-screen selection:bg-gold/30 selection:text-forest">
+
+  <!-- Cabeçalho Superior Fixo e Centralizado -->
+  <header class="sticky top-0 z-50 bg-forest border-b border-gold/35 shadow-lg">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3.5">
+      <!-- 1. Nome centralizado -->
+      <div class="flex justify-center text-center">
+        <button type="button" id="brand-home-btn" class="group focus:outline-none">
+          <h1 class="font-serif text-cream text-2xl sm:text-3xl leading-tight tracking-wide group-hover:text-goldLight transition">
+            Panelinha Carioca
+          </h1>
+          <p class="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-gold font-medium mt-0.5">
+            RESTAURANTE &amp; LOUNGE
+          </p>
+        </button>
+      </div>
+
+      <!-- 2. Campo de busca centralizado -->
+      <div class="mt-3 max-w-lg mx-auto">
+        <div class="relative">
+          <svg class="w-4 h-4 text-gold/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Buscar prato, pizza, bebida ou ingrediente..."
+            autocomplete="off"
+            class="w-full pl-10 pr-9 py-2 rounded-xl bg-forestDark/80 border border-gold/40 text-cream placeholder-cream/55 text-xs sm:text-sm focus:outline-none focus:border-goldLight focus:ring-1 focus:ring-goldLight transition"
+          />
+          <button
+            type="button"
+            id="clear-search-btn"
+            title="Limpar busca"
+            aria-label="Limpar busca"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-cream/65 hover:text-goldLight p-1 transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Abas de navegação centralizadas (sem numeração de páginas) -->
+      <nav aria-label="Seções do Cardápio" class="mt-3 flex items-center justify-start sm:justify-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" data-tab="capa" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Capa</button>
+        <button type="button" data-tab="p1" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Aperitivos &amp; Pratos</button>
+        <button type="button" data-tab="p2" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Especiais &amp; Sobremesas</button>
+        <button type="button" data-tab="p3" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Pizzas &amp; Esfihas</button>
+        <button type="button" data-tab="p4" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition">Bebidas &amp; Drinks</button>
+        <button type="button" data-tab="all" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition border border-gold/40">Ver Tudo</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Banner de resultados da busca -->
+  <div id="search-banner" class="hidden max-w-5xl mx-auto px-4 pt-5">
+    <div class="bg-forest border border-gold/45 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-cream shadow-md">
+      <p class="text-xs sm:text-sm">
+        Resultados para <strong id="search-term-display" class="text-goldLight"></strong>:
+        <span id="search-count" class="ml-1 font-semibold text-goldLight"></span>
+      </p>
+      <button type="button" id="banner-clear-btn" class="text-xs font-semibold text-goldLight hover:underline">Limpar filtro</button>
+    </div>
+  </div>
+
+  <!-- Container principal do cardápio -->
+  <main id="menu-container" class="max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-10 space-y-8"></main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Dados completos do cardápio
+      const MENU_DATA = {
+        p1: {
+          title: 'Aperitivos & Pratos do Dia',
+          subtitle: 'Entradas para compartilhar e clássicos preparados na hora',
+          aperitivos: [
+            { name: 'Frango à Passarinho com Fritas', price: 'R$ 39,90' },
+            { name: 'Gurjão de Frango com Molho Rosé', price: 'R$ 32,90' },
+            { name: 'Gurjão de Peixe com Molho Tártaro', price: 'R$ 34,90' },
+            { name: 'Batata Frita Simples', price: 'R$ 21,90' },
+            { name: 'Batata Frita Carioca', desc: 'Com cheddar e bacon', price: 'R$ 32,90' },
+            { name: 'Filé Mignon Acebolado com Batata Frita', desc: 'Ao shoyu', price: 'R$ 59,90' },
+            { name: 'Aipim com Carne Seca Desfiada ao Molho Barbecue', price: 'R$ 29,90' },
+            { name: 'Pastel de Camarão com Catupiry (6 un.)', price: 'R$ 29,90' },
+            { name: 'Pastel de Carne (6 un.)', price: 'R$ 25,90' },
+            { name: 'Pastel de Queijo (6 un.)', price: 'R$ 24,90' },
+          ],
+          pratosDoDia: [
+            { name: 'Frango Grelhado', desc: 'Arroz de brócolis, purê de batata e feijão', price: 'R$ 26,90' },
+            { name: 'Strogonoff de Frango', desc: 'Arroz, salada verde e batata palha', price: 'R$ 30,80' },
+            { name: 'Parmegiana de Frango', desc: 'Arroz, feijão, fritas e salada verde', price: 'R$ 37,80' },
+            { name: 'Carne Assada', desc: 'Arroz, feijão e molho de carne com batata', price: 'R$ 29,90' },
+            { name: 'Peixe ao Molho de Camarão', desc: 'Arroz, salada de legumes e molho de camarão', price: 'R$ 38,80' },
+            { name: 'Churrasquinho Misto', desc: 'Arroz, farofa e molho à campanha', price: 'R$ 29,90' },
+            { name: 'Panqueca de Carne Moída', desc: 'Arroz, feijão e salada verde', price: 'R$ 26,90' },
+            { name: 'Panqueca de Carne Seca', desc: 'Arroz, feijão e salada', price: 'R$ 29,90' },
+            { name: 'Panqueca de Frango', desc: 'Arroz, feijão e salada', price: 'R$ 29,90' },
+            { name: 'Panqueca de Camarão', desc: 'Arroz, feijão e salada', price: 'R$ 33,90' },
+            { name: 'Bife Acebolado com Fritas', desc: 'Arroz, feijão e batata frita', price: 'R$ 34,80' },
+          ],
+        },
+
+        p2: {
+          title: 'Especiais da Casa & Sobremesas',
+          subtitle: 'Receitas selecionadas para saborear sem pressa',
+          especiais1: [
+            { name: 'Risoto de Camarão', price: 'R$ 57,80', highlight: true },
+            { name: 'Arroz à Piamontese', desc: 'Com iscas de mignon ao molho madeira', price: 'R$ 51,80' },
+            { name: 'Parmegiana de Filé Mignon', desc: 'Arroz, feijão e batata frita', price: 'R$ 61,80' },
+            { name: 'Baião de Dois', desc: 'Acompanha aipim frito', price: 'R$ 52,80', highlight: true },
+            { name: 'Salmão ao Molho de Maracujá', desc: 'Arroz de brócolis, legumes salteados e molho de maracujá', price: 'R$ 57,80' },
+            { name: 'Picanha', desc: 'Arroz, feijão tropeiro, salada verde, batata frita, farofa e molho à campanha', price: 'R$ 97,90' },
+          ],
+          especiais2Note: 'Todos acompanham: arroz, feijão tropeiro, salada verde, molho à campanha, farofa de bacon e batata frita.',
+          especiais2: [
+            { name: 'Costelinha Suína ao Molho Barbecue', price: 'R$ 143,90' },
+            { name: 'Parmegiana Maracanã de Frango', price: 'R$ 106,90', highlight: true },
+            { name: 'Parmegiana Maracanã de Filé Mignon', price: 'R$ 140,00', highlight: true },
+            { name: 'Picanha', price: 'R$ 189,00' },
+          ],
+          sobremesas: [
+            { name: 'Pudim de Leite', price: 'R$ 9,90' },
+            { name: 'Torta de Limão', price: 'R$ 18,90' },
+            { name: 'Rabanada Recheada', price: 'R$ 10,00' },
+            { name: 'Brownie com Sorvete', price: 'R$ 24,90' },
+            { name: 'Churros com Sorvete e Doce de Leite', price: 'R$ 24,90' },
+            { name: 'Taça de Sorvete com Nutella', price: 'R$ 26,90' },
+          ],
+        },
+
+        p3: {
+          title: 'Pizzas & Esfihas',
+          subtitle: 'Massa artesanal assada na hora com ingredientes selecionados',
+          pizzasSalgadas: [
+            { name: 'Muçarela', desc: 'Molho de tomate e muçarela', p25: '29,90', p35: '39,90' },
+            { name: 'Alho', desc: 'Muçarela, alho dourado e ervas', p25: '31,90', p35: '41,90' },
+            { name: 'Calabresa com Cebola', desc: 'Calabresa fatiada com cebolas', p25: '32,90', p35: '42,90' },
+            { name: 'Calabresa', desc: 'Molho, muçarela, calabresa e cebola', p25: '32,90', p35: '42,90' },
+            { name: 'Frango com Catupiry', desc: 'Frango desfiado temperado com Catupiry', p25: '39,90', p35: '49,90' },
+            { name: 'Marguerita', desc: 'Molho artesanal, muçarela, tomate fresco e manjericão', p25: '34,90', p35: '44,90' },
+            { name: 'Bacon com Ovos', desc: 'Molho, muçarela, bacon e ovos', p25: '35,90', p35: '45,90' },
+            { name: 'Mineira', desc: 'Molho, muçarela, linguiça mineira e cebola', p25: '35,90', p35: '45,90' },
+            { name: 'Queijo Minas', desc: 'Molho, muçarela e queijo minas', p25: '36,90', p35: '46,90' },
+            { name: 'Palmito', desc: 'Molho, muçarela e palmito', p25: '38,90', p35: '48,90' },
+            { name: 'Linguiça Toscana', desc: 'Molho, muçarela, linguiça toscana e queijo Qualy', p25: '38,90', p35: '48,90' },
+            { name: 'Quatro Queijos', desc: 'Molho, muçarela, cheddar e Catupiry', p25: '39,90', p35: '49,90' },
+            { name: 'Moda da Casa', desc: 'Molho, muçarela, calabresa, bacon, presunto e Catupiry', p25: '47,90', p35: '57,90' },
+            { name: 'Portuguesa', desc: 'Molho, muçarela, calabresa, presunto, tomate, cebola, pimentão, ovo e palmito', p25: '44,90', p35: '54,90' },
+            { name: 'Carne Seca com Catupiry', desc: 'Carne seca desfiada com Catupiry', p25: '48,90', p35: '58,90' },
+            { name: 'Camarão', desc: 'Molho, muçarela, tomate, cebola e camarão', p25: '59,90', p35: '69,90' },
+            { name: 'Camarão com Catupiry', desc: 'Camarões selecionados com Catupiry', p25: '64,90', p35: '74,90' },
+          ],
+          pizzasDoces: [
+            { name: 'Brigadeiro', desc: 'Creme de leite, chocolate e granulado', p25: '29,90', p35: '39,90' },
+            { name: 'Mesclado', desc: 'Creme de leite, chocolate branco e chocolate preto', p25: '31,90', p35: '41,90' },
+            { name: 'Confete', desc: 'Creme de leite, chocolate branco ou preto e confete', p25: '31,90', p35: '41,90' },
+            { name: 'Banana Nevada', desc: 'Creme de leite, muçarela, banana e chocolate branco', p25: '37,90', p35: '47,90' },
+            { name: 'Abacaxi Nevada', desc: 'Creme de leite, muçarela, abacaxi e chocolate branco', p25: '32,90', p35: '42,90' },
+            { name: 'Romeu e Julieta', desc: 'Creme de leite, muçarela, goiabada e Catupiry', p25: '39,90', p35: '49,90' },
+            { name: 'Ovomaltine', desc: 'Creme de leite, chocolate e Ovomaltine', p25: '39,90', p35: '49,90' },
+            { name: 'Morango', desc: 'Creme de leite, chocolate preto, morango e granulado', p25: '42,90', p35: '52,90' },
+            { name: 'Nutella com Morango', desc: 'Nutella e morango', p25: '49,90', p35: '59,90' },
+            { name: 'Kit Kat', desc: 'Tamanho único', p25: '—', p35: '59,90' },
+          ],
+          bordas: [
+            { name: 'Borda 25 cm', price: 'R$ 12,00' },
+            { name: 'Borda 35 cm', price: 'R$ 15,00' },
+          ],
+          esfihas: [
+            { name: 'Tradicional', price: 'R$ 4,99' },
+            { name: 'Camarão', price: 'R$ 6,00' },
+            { name: 'Carne Seca', price: 'R$ 6,00' },
+            { name: 'Queijo Minas', price: 'R$ 7,00' },
+            { name: 'Nutella', price: 'R$ 7,00' },
+            { name: 'Kit Kat', price: 'R$ 7,00' },
+          ],
+        },
+
+        p4: {
+          title: 'Bebidas & Drinks',
+          subtitle: 'Drinks refrescantes, vinhos selecionados, chopes e cervejas geladas',
+          drinks: [
+            { name: 'Gin Tônica Clássica', desc: 'Gin, tônica, zest de laranja e anis', price: 'R$ 20,90' },
+            { name: 'Pink Gin', desc: 'Gin de melancia, abacaxi e xarope de cereja', price: 'R$ 21,90' },
+            { name: 'Whisky Sunset', desc: 'Whisky, suco de laranja e xarope de gengibre', price: 'R$ 33,90', highlight: true },
+            { name: 'Margarita de Maracujá', desc: 'Maracujá, tequila e limão', price: 'R$ 20,00' },
+            { name: 'G&T Aperol', desc: 'Gin, tônica, Aperol e rodela de laranja', price: 'R$ 25,90' },
+            { name: 'Soda Italiana sem álcool', desc: 'Água com gás, xarope e limão', price: 'R$ 13,90' },
+          ],
+          caipirinhas: [
+            { name: 'Limão', price: 'R$ 22,90' },
+            { name: 'Morango', price: 'R$ 24,90' },
+            { name: 'Abacaxi', price: 'R$ 24,90' },
+            { name: 'Maracujá', price: 'R$ 24,00' },
+          ],
+          caipivodkas: [
+            { name: 'Limão', price: 'R$ 25,90' },
+            { name: 'Morango', price: 'R$ 27,90' },
+            { name: 'Abacaxi', price: 'R$ 27,90' },
+            { name: 'Maracujá', price: 'R$ 25,90' },
+          ],
+          vinhos: [
+            { name: 'Taça de Vinho', price: 'R$ 14,00' },
+            { name: 'Di Mallo', price: 'R$ 89,00' },
+            { name: 'Casillero del Diablo', price: 'R$ 93,00' },
+            { name: 'Pinot Grigio', price: 'R$ 99,00' },
+            { name: 'Malbec Trapiche', price: 'R$ 117,00' },
+            { name: 'DV Catena', price: 'R$ 297,00' },
+            { name: 'Gran Enemigo', price: 'R$ 679,00' },
+          ],
+          chopes: [
+            { name: 'Chope Brahma', price: 'R$ 11,90' },
+            { name: 'Chope de Vinho', price: 'R$ 13,90' },
+            { name: 'Dose Dupla de Chope', price: 'R$ 14,90' },
+          ],
+          cervejasLong: [
+            { name: 'Heineken Long Neck', price: 'R$ 12,90' },
+            { name: 'Heineken Long Neck Zero', price: 'R$ 12,90' },
+            { name: 'Spaten Long Neck', price: 'R$ 12,90' },
+            { name: 'Corona Long Neck', price: 'R$ 12,90' },
+            { name: 'Corona Zero Long Neck', price: 'R$ 12,90' },
+            { name: 'Stella Pure Gold', price: 'R$ 12,90' },
+            { name: 'Amstel Long Neck', price: 'R$ 12,90' },
+            { name: 'Amstel Ultra', price: 'R$ 13,90' },
+            { name: 'Kovak Ice', price: 'R$ 11,90' },
+            { name: 'Caracu', price: 'R$ 9,90' },
+            { name: 'Skol Beats (Sabores)', price: 'R$ 12,99' },
+            { name: 'Petra Cerveja Preta', price: 'R$ 8,00' },
+            { name: 'Praya Lager', price: 'R$ 9,00' },
+          ],
+          cervejasBalde: [
+            { name: 'Heineken Latão', price: 'R$ 9,00' },
+            { name: 'Heineken Balde', price: 'R$ 50,00' },
+            { name: 'Amstel', price: 'R$ 8,00' },
+            { name: 'Amstel Balde', price: 'R$ 45,00' },
+            { name: 'Antarctica', price: 'R$ 7,00 | Balde R$ 40,00' },
+            { name: 'Brahma', price: 'R$ 7,00 | Balde R$ 40,00' },
+          ],
+          prontosParaBeber: [
+            { name: 'Brahma Malzbier', price: 'R$ 8,00' },
+            { name: "Jack Daniel's & Coca-Cola", price: 'R$ 14,00' },
+          ],
+          destilados: [
+            { name: 'Red Label', price: 'R$ 19,90' },
+            { name: "Jack Daniel's Honey", price: 'R$ 24,90' },
+            { name: "Jack Daniel's Apple", price: 'R$ 27,90' },
+            { name: "Ballantine's", price: 'R$ 17,90' },
+            { name: 'Black & White Scotch', price: 'R$ 24,90' },
+            { name: 'Cachaça Soledade', price: 'R$ 18,00' },
+          ],
+          sucos: [
+            { name: 'Laranja', price: 'R$ 14,90' },
+            { name: 'Limão', price: 'R$ 11,90' },
+            { name: 'Abacaxi', price: 'R$ 12,90' },
+            { name: 'Abacaxi com Hortelã', price: 'R$ 15,90' },
+            { name: 'Maracujá', price: 'R$ 14,90' },
+            { name: 'Graviola', price: 'R$ 12,90' },
+          ],
+          refrigerantes: [
+            { name: 'Coca-Cola', price: 'R$ 7,00' },
+            { name: 'Coca-Cola Zero', price: 'R$ 7,00' },
+            { name: 'Coca-Cola KS', price: 'R$ 7,00' },
+            { name: 'Coca-Cola 600 ml', price: 'R$ 12,00' },
+            { name: 'Pepsi 600 ml', price: 'R$ 12,00' },
+            { name: 'Guaraná Antarctica', price: 'R$ 7,00' },
+            { name: 'Guaraná Antarctica Zero', price: 'R$ 7,00' },
+            { name: 'Guaraná 600 ml', price: 'R$ 12,00' },
+            { name: 'Limoneto', price: 'R$ 7,00' },
+            { name: "FY'S Sabor Laranja", price: 'R$ 6,00' },
+            { name: "FY'S Sabor Limão Siciliano", price: 'R$ 6,00' },
+            { name: 'Água com Gás', price: 'R$ 5,50' },
+            { name: 'Água sem Gás', price: 'R$ 5,00' },
+            { name: 'Água Tônica', price: 'R$ 7,00' },
+            { name: 'H2O', price: 'R$ 6,90' },
+            { name: 'Red Bull (Sabores)', price: 'R$ 14,00' },
+          ],
+        },
+      };
+
+      // Estado da aplicação
+      let activeTab = 'capa';
+      let searchQuery = '';
+
+      // Referências do DOM
+      const menuContainer = document.getElementById('menu-container');
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+      const searchBanner = document.getElementById('search-banner');
+      const searchTermDisplay = document.getElementById('search-term-display');
+      const searchCount = document.getElementById('search-count');
+      const bannerClearBtn = document.getElementById('banner-clear-btn');
+      const brandHomeBtn = document.getElementById('brand-home-btn');
+      const tabButtons = document.querySelectorAll('.tab-btn');
+
+      // SVGs reutilizáveis
+      const ORNAMENT_SVG = `
+        <svg class="w-12 h-6 text-gold/85" viewBox="0 0 80 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M40 28V4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M40 18C32 18 24 14 20 8C27 8 34 11 40 18Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1"/>
+          <path d="M40 18C48 18 56 14 60 8C53 8 46 11 40 18Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1"/>
+          <path d="M40 24C34 24 29 21 26 17C31 17 36 19 40 24Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="0.9"/>
+          <path d="M40 24C46 24 51 21 54 17C49 17 44 19 40 24Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="0.9"/>
+          <circle cx="40" cy="4" r="1.8" fill="currentColor"/>
+        </svg>
+      `;
+
+      const INSTAGRAM_ICON = `
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+      `;
+
+      const WIFI_ICON = `
+        <svg class="w-3.5 h-3.5 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.14 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+        </svg>
+      `;
+
+      // Utilitários
+      function escapeHtml(text) {
+        return String(text || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function normalizeText(str) {
+        return String(str || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase();
+      }
+
+      function filterItems(items) {
+        if (!searchQuery.trim()) return items;
+        const q = normalizeText(searchQuery.trim());
+        return items.filter(
+          (item) => normalizeText(item.name).includes(q) || normalizeText(item.desc).includes(q)
+        );
+      }
+
+      function highlightStar(isHighlight) {
+        if (!isHighlight) return '';
+        return '<span class="inline-flex items-center ml-1 text-goldDark font-semibold text-xs" title="Destaque da casa">★</span>';
+      }
+
+      // Componentes de página
+      function renderPageHeader(title, subtitle) {
+        return `
+          <div class="border-b border-gold/45 pb-4 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-goldDark">
+                Panelinha Carioca &bull; Restaurante &amp; Lounge
+              </p>
+              <h2 class="font-serif text-2xl sm:text-3xl text-forest font-semibold mt-0.5 tracking-tight">${escapeHtml(title)}</h2>
+              <p class="text-xs sm:text-sm italic text-muted mt-0.5">${escapeHtml(subtitle)}</p>
+            </div>
+            <div class="hidden sm:block shrink-0">${ORNAMENT_SVG}</div>
+          </div>
+        `;
+      }
+
+      // Rodapé centralizado em todas as páginas internas (sem numeração e sem Wi-Fi)
+      function renderPageFooter() {
+        return `
+          <footer class="mt-8 pt-4 border-t border-gold/50 flex flex-col items-center justify-center text-center gap-1.5 text-xs text-muted">
+            <p>Couvert artístico: <strong class="text-forest font-semibold">R$ 5,00 por pessoa</strong></p>
+            <a href="https://instagram.com/panelinhacariocarj" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 text-forest font-semibold hover:text-goldDark hover:underline transition">
+              <span class="text-goldDark">${INSTAGRAM_ICON}</span>
+              <span>@panelinhacariocarj</span>
+            </a>
+          </footer>
+        `;
+      }
+
+      function renderSectionTitle(title, rightLabel = '') {
+        return `
+          <div class="flex items-center gap-3 mb-3.5">
+            <h3 class="font-serif text-base sm:text-lg font-bold uppercase tracking-[0.12em] text-forest">${escapeHtml(title)}</h3>
+            <div class="h-px flex-1 bg-gradient-to-r from-gold/75 to-transparent"></div>
+            ${rightLabel ? `<span class="text-[10px] font-semibold uppercase tracking-wider text-goldDark">${escapeHtml(rightLabel)}</span>` : ''}
+          </div>
+        `;
+      }
+
+      function renderStandardItem(item) {
+        return `
+          <div class="py-1.5">
+            <div class="flex items-baseline justify-between gap-1">
+              <span class="font-medium text-sm text-ink leading-snug">
+                ${escapeHtml(item.name)}${highlightStar(item.highlight)}
+              </span>
+              <span class="dotted-leader"></span>
+              <span class="font-semibold text-sm text-forest whitespace-nowrap">${escapeHtml(item.price)}</span>
+            </div>
+            ${item.desc ? `<p class="text-xs italic text-muted mt-0.5 leading-relaxed pr-10">${escapeHtml(item.desc)}</p>` : ''}
+          </div>
+        `;
+      }
+
+      function renderTwoColGrid(items) {
+        if (!items.length) return '';
+        return `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1">
+            ${items.map(renderStandardItem).join('')}
+          </div>
+        `;
+      }
+
+      function renderPizzaSection(title, items) {
+        if (!items.length) return '';
+        const mid = Math.ceil(items.length / 2);
+        const col1 = items.slice(0, mid);
+        const col2 = items.slice(mid);
+
+        const renderPizzaRow = (item) => `
+          <div class="py-1.5 border-b border-gold/15 last:border-b-0">
+            <div class="grid grid-cols-[1fr_54px_54px] items-baseline gap-1.5">
+              <span class="font-medium text-sm text-ink leading-snug pr-1">${escapeHtml(item.name)}${highlightStar(item.highlight)}</span>
+              <span class="font-semibold text-xs sm:text-sm text-forest text-right tabular-nums">${escapeHtml(item.p25)}</span>
+              <span class="font-semibold text-xs sm:text-sm text-forest text-right tabular-nums">${escapeHtml(item.p35)}</span>
+            </div>
+            ${item.desc ? `<p class="text-[11px] italic text-muted mt-0.5 leading-snug pr-2">${escapeHtml(item.desc)}</p>` : ''}
+          </div>
+        `;
+
+        const colHeader = `
+          <div class="grid grid-cols-[1fr_54px_54px] items-center gap-1.5 pb-1.5 mb-1 border-b border-forest/30 text-[11px] font-bold uppercase tracking-wider text-goldDark">
+            <span>Sabor</span>
+            <span class="text-right">25cm</span>
+            <span class="text-right">35cm</span>
+          </div>
+        `;
+
+        return `
+          <section class="mb-6">
+            ${renderSectionTitle(title, 'Valores em R$')}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+              <div>
+                ${colHeader}
+                ${col1.map(renderPizzaRow).join('')}
+              </div>
+              ${col2.length ? `
+                <div>
+                  <div class="hidden md:block">${colHeader}</div>
+                  ${col2.map(renderPizzaRow).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </section>
+        `;
+      }
+
+      // Renderização das páginas
+      function renderCapa() {
+        return `
+          <article class="menu-sheet animate-page relative overflow-hidden rounded-2xl bg-forest text-cream shadow-2xl border border-gold/45 p-7 sm:p-14 min-h-[640px] sm:min-h-[780px] flex flex-col justify-between">
+            <!-- Moldura dupla fina dourada -->
+            <div class="pointer-events-none absolute inset-3 sm:inset-5 border border-gold/75 rounded-xl"></div>
+            <div class="pointer-events-none absolute inset-4 sm:inset-6 border border-gold/30 rounded-lg"></div>
+
+            <!-- Topo -->
+            <div class="relative z-10 flex flex-col items-center pt-5">
+              ${ORNAMENT_SVG}
+              <p class="mt-2.5 text-[11px] uppercase tracking-[0.35em] text-gold/90 font-medium">Cardápio</p>
+            </div>
+
+            <!-- Centro -->
+            <div class="relative z-10 flex flex-col items-center text-center my-8 px-4">
+              <h2 class="font-serif text-4xl sm:text-6xl font-semibold text-cream tracking-wide leading-tight">
+                Panelinha Carioca
+              </h2>
+              <p class="mt-3 text-xs sm:text-sm uppercase tracking-[0.38em] text-gold font-medium">
+                RESTAURANTE &amp; LOUNGE
+              </p>
+
+              <div class="flex items-center justify-center gap-3 w-full max-w-xs my-7">
+                <div class="h-px flex-1 bg-gradient-to-r from-transparent to-gold/80"></div>
+                <span class="text-gold text-xs">✦</span>
+                <div class="h-px flex-1 bg-gradient-to-l from-transparent to-gold/80"></div>
+              </div>
+
+              <p class="font-serif italic text-xl sm:text-2xl text-goldLight tracking-wide">
+                “O sabor do Rio na sua mesa”
+              </p>
+
+              <!-- Bloco de Wi-Fi exclusivo da capa (sem botão de copiar) -->
+              <div class="mt-8 inline-flex flex-wrap items-center justify-center gap-2 rounded-xl border border-gold/40 bg-forestDark/50 px-5 py-2.5 text-xs sm:text-sm text-cream/95">
+                ${WIFI_ICON}
+                <span>Wi-Fi: <strong class="font-semibold text-cream">PANELINHA CARIOCA</strong></span>
+                <span class="text-gold/60">|</span>
+                <span>Senha: <strong class="font-semibold text-goldLight">@Panelinha26</strong></span>
+              </div>
+
+              <!-- Botões rápidos de navegação -->
+              <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <button type="button" data-goto="p1" class="goto-btn px-6 py-2.5 rounded-xl bg-gold text-forestDark font-semibold text-xs sm:text-sm hover:bg-goldLight active:scale-95 transition shadow-lg">
+                  Ver Cardápio →
+                </button>
+                <button type="button" data-goto="p4" class="goto-btn px-5 py-2.5 rounded-xl border border-gold/60 text-cream font-medium text-xs sm:text-sm hover:border-goldLight hover:text-goldLight transition">
+                  Bebidas &amp; Drinks
+                </button>
+              </div>
+            </div>
+
+            <!-- Base da capa: Couvert e Instagram centralizados (um embaixo do outro) -->
+            <div class="relative z-10 pb-2 pt-4 border-t border-gold/25 flex flex-col items-center justify-center text-center gap-1.5 text-xs sm:text-[13px]">
+              <p class="text-cream/85">
+                Couvert artístico: <strong class="font-semibold text-cream">R$ 5,00 por pessoa</strong>
+              </p>
+              <a href="https://instagram.com/panelinhacariocarj" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 font-medium text-goldLight hover:underline transition">
+                ${INSTAGRAM_ICON}
+                <span>@panelinhacariocarj</span>
+              </a>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderPage1() {
+        const aperitivos = filterItems(MENU_DATA.p1.aperitivos);
+        const pratos = filterItems(MENU_DATA.p1.pratosDoDia);
+        if (searchQuery.trim() && !aperitivos.length && !pratos.length) return '';
+
+        return `
+          <article class="menu-sheet animate-page paper-sheet rounded-2xl shadow-2xl border border-gold/40 p-5 sm:p-10">
+            <div>
+              ${renderPageHeader(MENU_DATA.p1.title, MENU_DATA.p1.subtitle)}
+
+              ${aperitivos.length ? `
+                <section class="mb-7">
+                  ${renderSectionTitle('Aperitivos', 'Para compartilhar')}
+                  ${renderTwoColGrid(aperitivos)}
+                </section>
+              ` : ''}
+
+              ${pratos.length ? `
+                <section>
+                  ${renderSectionTitle('Pratos do Dia', 'Individuais')}
+                  ${renderTwoColGrid(pratos)}
+                </section>
+              ` : ''}
+            </div>
+            ${renderPageFooter()}
+          </article>
+        `;
+      }
+
+      function renderPage2() {
+        const esp1 = filterItems(MENU_DATA.p2.especiais1);
+        const esp2 = filterItems(MENU_DATA.p2.especiais2);
+        const sobremesas = filterItems(MENU_DATA.p2.sobremesas);
+        if (searchQuery.trim() && !esp1.length && !esp2.length && !sobremesas.length) return '';
+
+        return `
+          <article class="menu-sheet animate-page paper-sheet rounded-2xl shadow-2xl border border-gold/40 p-5 sm:p-10">
+            <div>
+              ${renderPageHeader(MENU_DATA.p2.title, MENU_DATA.p2.subtitle)}
+
+              ${esp1.length ? `
+                <section class="mb-6 bg-beige border border-gold/65 rounded-xl p-4 sm:p-6 shadow-sm">
+                  ${renderSectionTitle('Especiais da Casa — Para 1')}
+                  ${renderTwoColGrid(esp1)}
+                </section>
+              ` : ''}
+
+              ${esp2.length ? `
+                <section class="mb-7 bg-beige border border-gold/65 rounded-xl p-4 sm:p-6 shadow-sm">
+                  ${renderSectionTitle('Especiais da Casa — Para 2')}
+                  <p class="text-xs italic text-forest/90 bg-cream/85 border-l-2 border-gold px-3 py-2 rounded-r mb-4">
+                    ${escapeHtml(MENU_DATA.p2.especiais2Note)}
+                  </p>
+                  ${renderTwoColGrid(esp2)}
+                </section>
+              ` : ''}
+
+              ${sobremesas.length ? `
+                <section>
+                  ${renderSectionTitle('Sobremesas', 'Para adoçar')}
+                  ${renderTwoColGrid(sobremesas)}
+                </section>
+              ` : ''}
+            </div>
+            ${renderPageFooter()}
+          </article>
+        `;
+      }
+
+      function renderPage3() {
+        const salgadas = filterItems(MENU_DATA.p3.pizzasSalgadas);
+        const doces = filterItems(MENU_DATA.p3.pizzasDoces);
+        const bordas = filterItems(MENU_DATA.p3.bordas);
+        const esfihas = filterItems(MENU_DATA.p3.esfihas);
+        if (searchQuery.trim() && !salgadas.length && !doces.length && !bordas.length && !esfihas.length) return '';
+
+        return `
+          <article class="menu-sheet animate-page paper-sheet rounded-2xl shadow-2xl border border-gold/40 p-5 sm:p-10">
+            <div>
+              ${renderPageHeader(MENU_DATA.p3.title, MENU_DATA.p3.subtitle)}
+
+              ${renderPizzaSection('Pizzas Salgadas', salgadas)}
+              ${renderPizzaSection('Pizzas Doces', doces)}
+
+              ${(bordas.length || esfihas.length) ? `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4">
+                  ${bordas.length ? `
+                    <section class="bg-beige border border-gold/55 rounded-xl p-4">
+                      ${renderSectionTitle('Bordas Recheadas')}
+                      <div class="space-y-1">
+                        ${bordas.map(renderStandardItem).join('')}
+                      </div>
+                    </section>
+                  ` : ''}
+
+                  ${esfihas.length ? `
+                    <section class="bg-beige border border-gold/55 rounded-xl p-4">
+                      ${renderSectionTitle('Esfihas')}
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-0.5">
+                        ${esfihas.map(renderStandardItem).join('')}
+                      </div>
+                    </section>
+                  ` : ''}
+                </div>
+              ` : ''}
+            </div>
+            ${renderPageFooter()}
+          </article>
+        `;
+      }
+
+      function renderPage4() {
+        const drinks = filterItems(MENU_DATA.p4.drinks);
+        const caipirinhas = filterItems(MENU_DATA.p4.caipirinhas);
+        const caipivodkas = filterItems(MENU_DATA.p4.caipivodkas);
+        const vinhos = filterItems(MENU_DATA.p4.vinhos);
+        const chopes = filterItems(MENU_DATA.p4.chopes);
+        const cervejasLong = filterItems(MENU_DATA.p4.cervejasLong);
+        const cervejasBalde = filterItems(MENU_DATA.p4.cervejasBalde);
+        const prontos = filterItems(MENU_DATA.p4.prontosParaBeber);
+        const destilados = filterItems(MENU_DATA.p4.destilados);
+        const sucos = filterItems(MENU_DATA.p4.sucos);
+        const refrigerantes = filterItems(MENU_DATA.p4.refrigerantes);
+
+        const hasAny =
+          drinks.length ||
+          caipirinhas.length ||
+          caipivodkas.length ||
+          vinhos.length ||
+          chopes.length ||
+          cervejasLong.length ||
+          cervejasBalde.length ||
+          prontos.length ||
+          destilados.length ||
+          sucos.length ||
+          refrigerantes.length;
+
+        if (searchQuery.trim() && !hasAny) return '';
+
+        return `
+          <article class="menu-sheet animate-page paper-sheet rounded-2xl shadow-2xl border border-gold/40 p-5 sm:p-10">
+            <div>
+              ${renderPageHeader(MENU_DATA.p4.title, MENU_DATA.p4.subtitle)}
+
+              ${drinks.length ? `
+                <section class="mb-6 bg-beige border border-gold/60 rounded-xl p-4 sm:p-5">
+                  ${renderSectionTitle('Drinks', 'Lounge')}
+                  ${renderTwoColGrid(drinks)}
+                </section>
+              ` : ''}
+
+              ${(caipirinhas.length || caipivodkas.length) ? `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                  ${caipirinhas.length ? `
+                    <section>
+                      ${renderSectionTitle('Caipirinha — Cachaça')}
+                      ${caipirinhas.map(renderStandardItem).join('')}
+                    </section>
+                  ` : ''}
+                  ${caipivodkas.length ? `
+                    <section>
+                      ${renderSectionTitle('Caipivodka')}
+                      ${caipivodkas.map(renderStandardItem).join('')}
+                    </section>
+                  ` : ''}
+                </div>
+              ` : ''}
+
+              ${(vinhos.length || chopes.length || prontos.length) ? `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                  ${vinhos.length ? `
+                    <section>
+                      ${renderSectionTitle('Vinhos')}
+                      ${vinhos.map(renderStandardItem).join('')}
+                    </section>
+                  ` : ''}
+                  ${(chopes.length || prontos.length) ? `
+                    <section>
+                      ${chopes.length ? `
+                        <div class="${prontos.length ? 'mb-6' : ''}">
+                          ${renderSectionTitle('Chopes')}
+                          ${chopes.map(renderStandardItem).join('')}
+                        </div>
+                      ` : ''}
+                      ${prontos.length ? `
+                        <div>
+                          ${renderSectionTitle('Prontos para Beber')}
+                          ${prontos.map(renderStandardItem).join('')}
+                        </div>
+                      ` : ''}
+                    </section>
+                  ` : ''}
+                </div>
+              ` : ''}
+
+              ${cervejasLong.length ? `
+                <section class="mb-6">
+                  ${renderSectionTitle('Cervejas Long Neck & Especiais')}
+                  ${renderTwoColGrid(cervejasLong)}
+                </section>
+              ` : ''}
+
+              ${cervejasBalde.length ? `
+                <section class="mb-6">
+                  ${renderSectionTitle('Cervejas Latão & Baldes')}
+                  ${renderTwoColGrid(cervejasBalde)}
+                </section>
+              ` : ''}
+
+              ${(destilados.length || sucos.length) ? `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                  ${destilados.length ? `
+                    <section>
+                      ${renderSectionTitle('Destilados — Dose')}
+                      ${destilados.map(renderStandardItem).join('')}
+                    </section>
+                  ` : ''}
+                  ${sucos.length ? `
+                    <section>
+                      ${renderSectionTitle('Sucos')}
+                      ${sucos.map(renderStandardItem).join('')}
+                    </section>
+                  ` : ''}
+                </div>
+              ` : ''}
+
+              ${refrigerantes.length ? `
+                <section>
+                  ${renderSectionTitle('Refrigerantes & Águas')}
+                  ${renderTwoColGrid(refrigerantes)}
+                </section>
+              ` : ''}
+            </div>
+            ${renderPageFooter()}
+          </article>
+        `;
+      }
+
+      function countMatches() {
+        const allLists = [
+          MENU_DATA.p1.aperitivos,
+          MENU_DATA.p1.pratosDoDia,
+          MENU_DATA.p2.especiais1,
+          MENU_DATA.p2.especiais2,
+          MENU_DATA.p2.sobremesas,
+          MENU_DATA.p3.pizzasSalgadas,
+          MENU_DATA.p3.pizzasDoces,
+          MENU_DATA.p3.bordas,
+          MENU_DATA.p3.esfihas,
+          MENU_DATA.p4.drinks,
+          MENU_DATA.p4.caipirinhas,
+          MENU_DATA.p4.caipivodkas,
+          MENU_DATA.p4.vinhos,
+          MENU_DATA.p4.chopes,
+          MENU_DATA.p4.cervejasLong,
+          MENU_DATA.p4.cervejasBalde,
+          MENU_DATA.p4.prontosParaBeber,
+          MENU_DATA.p4.destilados,
+          MENU_DATA.p4.sucos,
+          MENU_DATA.p4.refrigerantes,
+        ];
+        return allLists.reduce((acc, list) => acc + filterItems(list).length, 0);
+      }
+
+      function updateTabStyles() {
+        tabButtons.forEach((btn) => {
+          const isSelected = !searchQuery.trim() && btn.dataset.tab === activeTab;
+          if (isSelected) {
+            btn.classList.add('bg-gold', 'text-forestDark', 'font-semibold', 'shadow');
+            btn.classList.remove('text-cream/85', 'hover:bg-forestLight', 'hover:text-cream');
+          } else {
+            btn.classList.remove('bg-gold', 'text-forestDark', 'font-semibold', 'shadow');
+            btn.classList.add('text-cream/85', 'hover:bg-forestLight', 'hover:text-cream');
+          }
+        });
+      }
+
+      function bindDynamicButtons() {
+        if (!menuContainer) return;
+        menuContainer.querySelectorAll('.goto-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-goto');
+            if (target) setActiveTab(target);
+          });
+        });
+
+        const emptyClearBtn = menuContainer.querySelector('#empty-clear-btn');
+        if (emptyClearBtn) {
+          emptyClearBtn.addEventListener('click', clearSearch);
+        }
+      }
+
+      function renderMenu() {
+        if (!menuContainer) return;
+        updateTabStyles();
+
+        if (searchQuery.trim()) {
+          if (clearSearchBtn) clearSearchBtn.classList.remove('hidden');
+          if (searchBanner) searchBanner.classList.remove('hidden');
+
+          const total = countMatches();
+          if (searchTermDisplay) searchTermDisplay.textContent = `"${searchQuery.trim()}"`;
+          if (searchCount) {
+            searchCount.textContent = `${total} ${total === 1 ? 'item encontrado' : 'itens encontrados'}`;
+          }
+
+          if (total === 0) {
+            menuContainer.innerHTML = `
+              <div class="paper-sheet rounded-2xl border border-gold/40 p-10 text-center shadow-xl">
+                <p class="font-serif text-xl text-forest font-semibold">Nenhum item encontrado</p>
+                <p class="text-sm text-muted mt-2">Tente buscar por outro termo, como "camarão", "picanha", "gin" ou "catupiry".</p>
+                <button type="button" id="empty-clear-btn" class="mt-5 px-5 py-2.5 rounded-xl bg-forest text-cream text-sm font-medium hover:bg-forestLight transition">
+                  Voltar ao Cardápio
+                </button>
+              </div>
+            `;
+            bindDynamicButtons();
+            return;
+          }
+
+          menuContainer.innerHTML = [renderPage1(), renderPage2(), renderPage3(), renderPage4()].join('');
+          bindDynamicButtons();
+          return;
+        }
+
+        if (clearSearchBtn) clearSearchBtn.classList.add('hidden');
+        if (searchBanner) searchBanner.classList.add('hidden');
+
+        let html = '';
+        if (activeTab === 'capa') html = renderCapa();
+        else if (activeTab === 'p1') html = renderPage1();
+        else if (activeTab === 'p2') html = renderPage2();
+        else if (activeTab === 'p3') html = renderPage3();
+        else if (activeTab === 'p4') html = renderPage4();
+        else if (activeTab === 'all') {
+          html = [renderCapa(), renderPage1(), renderPage2(), renderPage3(), renderPage4()].join('');
+        }
+
+        menuContainer.innerHTML = html;
+        bindDynamicButtons();
+      }
+
+      function setActiveTab(tab) {
+        activeTab = tab;
+        if (searchQuery) {
+          searchQuery = '';
+          if (searchInput) searchInput.value = '';
+        }
+        renderMenu();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function clearSearch() {
+        searchQuery = '';
+        if (searchInput) searchInput.value = '';
+        renderMenu();
+      }
+
+      // Listeners dos controles fixos
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          if (tab) setActiveTab(tab);
+        });
+      });
+
+      if (brandHomeBtn) {
+        brandHomeBtn.addEventListener('click', () => setActiveTab('capa'));
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          searchQuery = e.target.value || '';
+          renderMenu();
+        });
+      }
+
+      if (clearSearchBtn) clearSearchBtn.addEventListener('click', clearSearch);
+      if (bannerClearBtn) bannerClearBtn.addEventListener('click', clearSearch);
+
+      // Renderização inicial
+      renderMenu();
+    });
+  </script>
+</body>
+</html>
